@@ -43,7 +43,7 @@ A size that reads well on a desktop can be too large on a phone, and a font on o
 
 Profiles sync with your settings, and each device remembers which one it uses. Changing a profile changes it on every device that uses it. Every profile shares your saved swatches, palettes, and the plugin's other options.
 
-Switch from the **Profile** menu, the **Switch profile** command, or **Settings → Live Theme Editor**. The settings you had before making any profiles are in the first one, named Main. You can rename it but not delete it. When you update from a version before 0.7.0, restart Obsidian on every device so that all of them read the settings the same way.
+Switch from the **Profile** menu, the **Switch profile** command, or **Settings → Live Theme Editor**. The settings you had before making any profiles are in the first one, named Main. You can rename it but not delete it.
 
 ## How it works with your theme
 
