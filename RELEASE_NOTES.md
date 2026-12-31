@@ -1,6 +1,3 @@
-Maintenance release after the community directory's review.
-
-- The plugin's settings now appear in Obsidian's settings search, in Obsidian 1.13 and later.
-- Small internal changes follow Obsidian's plugin guidelines.
+- The editor now opens as a tab beside your other tabs, instead of in a new pane on the right. To see it next to a note, drag its tab to the side.
 
 Requires Obsidian 1.8.0 or later.

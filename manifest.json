@@ -1,7 +1,7 @@
 {
   "id": "live-theme-editor",
   "name": "Live Theme Editor",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "minAppVersion": "1.8.0",
   "description": "Edit your theme's type and color live, element by element, with variable font axes, a color harmony wheel, and saved palettes.",
   "author": "Jim Parrillo",

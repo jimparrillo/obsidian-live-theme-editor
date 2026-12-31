@@ -287,9 +287,7 @@ export default class LiveThemeEditorPlugin extends Plugin {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = workspace.getLeavesOfType(VIEW_TYPE)[0] ?? null;
     if (!leaf) {
-      // Beside the current note, so changes show on both sides. Phones have room for one pane.
-      const beside = !Platform.isPhone && !!workspace.getActiveFile();
-      leaf = sidebar ? workspace.getRightLeaf(false) : beside ? workspace.getLeaf("split") : workspace.getLeaf("tab");
+      leaf = sidebar ? workspace.getRightLeaf(false) : workspace.getLeaf("tab");
       await leaf?.setViewState({ type: VIEW_TYPE, active: true });
     }
     if (leaf) await workspace.revealLeaf(leaf);
