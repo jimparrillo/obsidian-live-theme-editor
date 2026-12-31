@@ -27,8 +27,7 @@ export function markCapitals(root: HTMLElement): void {
       if (!part) continue;
       const letter = part.node.splitText(at - part.from);
       letter.splitText(1);
-      const mark = doc.createElement("span");
-      mark.className = CAPITAL;
+      const mark = createSpan({ cls: CAPITAL });
       letter.replaceWith(mark);
       mark.append(letter);
     }

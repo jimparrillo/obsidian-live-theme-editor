@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { packFonts, readCatalog, unpackFonts } from "../src/catalog";
 import { FontBook } from "../src/fontbook";
 import { repair } from "../src/settings";
@@ -13,14 +13,15 @@ const wdth = { tag: "wdth", name: "Width", min: 25, def: 100, max: 151, hidden: 
 const catalog = packFonts(files, new Set(["Roboto Flex"]), new Map([["Roboto Flex", { axes: [wdth], instances: [] }]]));
 
 /** A device without a font list, where `installed` fonts answer to their exact names and `named` to their family names. */
-const device = (installed: string[], named: string[] = []) =>
-  ({
+const device = (installed: string[], named: string[] = []) => {
+  vi.stubGlobal("createEl", () => ({ getContext: () => ({ font: "", measureText(this: { font: string }) { return { width: named.some((n) => this.font.includes(`"${n}"`)) ? 50 : 10 }; } }) }));
+  return {
     FontFace: class {
       constructor(_: string, private src: string) {}
       load() { return installed.some((n) => this.src === `local("${n}")`) ? Promise.resolve(this) : Promise.reject(new Error("missing")); }
     },
-    document: { createElement: () => ({ getContext: () => ({ font: "", measureText(this: { font: string }) { return { width: named.some((n) => this.font.includes(`"${n}"`)) ? 50 : 10 }; } }) }) },
-  }) as unknown as Window;
+  } as unknown as Window;
+};
 
 describe("font catalog", () => {
   it("survives being saved and read back", () => {

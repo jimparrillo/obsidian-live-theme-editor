@@ -91,7 +91,7 @@ export class FontBook {
       batch.forEach((f, j) => { if (has[j]) exact.add(f.postscriptName); });
     }
     const reached = new Set(files.filter((f) => exact.has(f.postscriptName)).map((f) => f.family));
-    const byName = nameTest(win);
+    const byName = nameTest();
     const named = new Set([...new Set(files.map((f) => f.family))].filter((n) => !reached.has(n) && byName(n)));
     const here = files.flatMap((f): LocalFont[] => (exact.has(f.postscriptName) ? [f] : named.has(f.family) ? [{ family: f.family, style: f.style }] : []));
     if (!here.length) return false;
@@ -191,8 +191,8 @@ async function hasExact(win: FontWindow, name: string): Promise<boolean> {
 }
 
 /** Checks for a family by name: text set in it measures differently from text in the fallback. */
-function nameTest(win: Window): (name: string) => boolean {
-  const pen = win.document.createElement("canvas").getContext("2d");
+function nameTest(): (name: string) => boolean {
+  const pen = createEl("canvas").getContext("2d");
   if (!pen) return () => false;
   const width = (font: string) => {
     pen.font = `72px ${font}`;

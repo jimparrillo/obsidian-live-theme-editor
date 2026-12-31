@@ -93,7 +93,8 @@
 .live-theme-editor-swatches { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
 .live-theme-editor-view .live-theme-editor-swatch { width: 38px; height: 38px; padding: 0; border: 1px solid rgb(128 128 128 / 50%); border-radius: var(--radius-s); background-color: var(--live-theme-editor-chip); box-shadow: none; }
 .live-theme-editor-view .live-theme-editor-swatch.is-active { outline: 3px solid var(--text-normal); outline-offset: 2px; }
-.live-theme-editor-kept { display: contents; }
+.live-theme-editor-kept { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
+.live-theme-editor-kept:empty { display: none; }
 .live-theme-editor-kept .live-theme-editor-swatch svg { color: var(--live-theme-editor-mark); }
 .live-theme-editor-view .live-theme-editor-edit { height: auto; min-height: 28px; margin-bottom: var(--size-4-1); }
 .live-theme-editor-variations { margin-top: var(--size-4-3); display: grid; gap: var(--size-2-2); }

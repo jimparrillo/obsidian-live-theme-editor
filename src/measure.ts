@@ -16,8 +16,8 @@ export function buildSample(parent: HTMLElement, path: string): HTMLElement {
 }
 
 /** Turns any CSS color into hex, laying see-through colors over the page. */
-function painter(doc: Document): (css: string, under?: string) => string {
-  const canvas = doc.createElement("canvas");
+function painter(): (css: string, under?: string) => string {
+  const canvas = createEl("canvas");
   canvas.width = canvas.height = 1;
   const cx = canvas.getContext("2d", { willReadFrequently: true });
   return (css, under = "#000000") => {
@@ -44,7 +44,7 @@ export function measureTheme(doc: Document): Theme {
   host.setCssProps(OFFSTAGE);
   try {
     const win = doc.defaultView ?? activeWindow;
-    const paint = painter(doc);
+    const paint = painter();
     const probe = host.createSpan();
     const variable = (name: string) => {
       probe.setCssStyles({ color: `var(${name})` });

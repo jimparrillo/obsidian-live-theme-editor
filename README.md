@@ -85,6 +85,7 @@ If you use Obsidian Sync, turn on **Active community plugin list** and **Install
 - **Installed fonts.** On desktop, the plugin reads the names of the fonts on your computer, which are outside your vault, to fill the font menu. It opens a font's file only to find out whether the font is variable and which axes it has. Your settings store the names of those fonts and any variable axes, never the font files, so that your phone or tablet can use the list. Nothing is sent anywhere except by whatever syncs your vault.
 - **Network.** Live Theme Editor makes no network requests and collects no data.
 - **Your vault.** It writes its own settings and, when you ask for it, the exported CSS snippet.
+- **Clipboard.** **Copy palettes as JSON** puts your palettes on the clipboard. The plugin never reads the clipboard.
 
 ## Install by hand
 

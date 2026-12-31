@@ -1,6 +1,6 @@
 {
   "name": "live-theme-editor",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Obsidian plugin: live, per-element editor for theme typography and color",
   "main": "main.js",
   "type": "module",

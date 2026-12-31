@@ -330,57 +330,79 @@ class LiveThemeEditorSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  /** Shows a profile chosen or changed elsewhere, if this page is open. */
+  /** Shows a profile chosen or changed elsewhere, and keeps settings search current. */
   refresh(): void {
-    if (this.containerEl.isConnected && this.containerEl.childElementCount) this.display();
+    // Obsidian 1.13 and later draw the page from getSettingDefinitions(). Earlier versions use display().
+    const { update } = this as { update?: () => void };
+    if (update) update.call(this);
+    else if (this.containerEl.isConnected && this.containerEl.childElementCount) this.display();
+  }
+
+  getSettingDefinitions(): { name: string; desc: string; render: (setting: Setting) => void }[] {
+    return this.rows().map(({ name, desc, control }) => ({ name, desc, render: (setting) => void control(setting) }));
   }
 
   display(): void {
-    const { containerEl, plugin } = this;
+    this.containerEl.empty();
+    for (const { name, desc, control } of this.rows()) control(new Setting(this.containerEl).setName(name).setDesc(desc));
+  }
+
+  private rows(): { name: string; desc: string; control: (setting: Setting) => Setting }[] {
+    const { plugin } = this;
     const { store } = plugin;
-    containerEl.empty();
-    new Setting(containerEl)
-      .setName("Live theme editor")
-      .setDesc("Edit type and color for each element, with a live example.")
-      .addButton((b) => b.setButtonText("Open editor").setCta().onClick(() => void plugin.open(false)));
-    new Setting(containerEl)
-      .setName("Show icon in the left sidebar")
-      .setDesc("You can still open the editor from the command palette or from here.")
-      .addToggle((t) => t.setValue(store.data.ribbon).onChange((v) => plugin.setRibbon(v)));
-    new Setting(containerEl)
-      .setName("Profile on this device")
-      .setDesc("Profiles sync. Each device remembers its own choice.")
-      .addDropdown((d) => {
-        for (const [id, { name }] of Object.entries(store.data.profiles)) d.addOption(id, name);
-        d.setValue(store.profile).onChange((id) => store.useProfile(id));
-      });
-    new Setting(containerEl)
-      .setName("Show the original theme")
-      .setDesc("Pauses your changes without losing them.")
-      .addToggle((t) => t.setValue(store.data.paused).onChange((v) => plugin.setPaused(v)));
-    new Setting(containerEl)
-      .setName("Allow imitation bold and italic")
-      .setDesc("When a font you choose lacks a true bold or italic, let the app thicken or slant the regular one.")
-      .addToggle((t) =>
-        t.setValue(store.data.allowSynthetic).onChange((v) => {
-          store.data.allowSynthetic = v;
-          store.onChange();
-        })
-      );
-    new Setting(containerEl)
-      .setName("Export as CSS snippet")
-      .setDesc("Keeps your look without this plugin. The fonts must be installed wherever you use it.")
-      .addButton((b) => b.setButtonText("Export").onClick(() => void plugin.exportSnippet()));
-    new Setting(containerEl)
-      .setName(`Reset every element in ${store.profileName}`)
-      .setDesc(`Returns to the theme. Saved palettes stay, and undo in the editor brings your changes back.`)
-      .addButton((b) => {
-        b.setButtonText("Reset").onClick(() => {
-          store.resetAll();
-          new Notice("Every element matches the theme again.");
-        });
-        b.buttonEl.addClass("mod-warning");
-      });
+    return [
+      {
+        name: "Live theme editor",
+        desc: "Edit type and color for each element, with a live example.",
+        control: (s) => s.addButton((b) => b.setButtonText("Open editor").setCta().onClick(() => void plugin.open(false))),
+      },
+      {
+        name: "Show icon in the left sidebar",
+        desc: "You can still open the editor from the command palette or from here.",
+        control: (s) => s.addToggle((t) => t.setValue(store.data.ribbon).onChange((v) => plugin.setRibbon(v))),
+      },
+      {
+        name: "Profile on this device",
+        desc: "Profiles sync. Each device remembers its own choice.",
+        control: (s) =>
+          s.addDropdown((d) => {
+            for (const [id, { name }] of Object.entries(store.data.profiles)) d.addOption(id, name);
+            d.setValue(store.profile).onChange((id) => store.useProfile(id));
+          }),
+      },
+      {
+        name: "Show the original theme",
+        desc: "Pauses your changes without losing them.",
+        control: (s) => s.addToggle((t) => t.setValue(store.data.paused).onChange((v) => plugin.setPaused(v))),
+      },
+      {
+        name: "Allow imitation bold and italic",
+        desc: "When a font you choose lacks a true bold or italic, let the app thicken or slant the regular one.",
+        control: (s) =>
+          s.addToggle((t) =>
+            t.setValue(store.data.allowSynthetic).onChange((v) => {
+              store.data.allowSynthetic = v;
+              store.onChange();
+            })
+          ),
+      },
+      {
+        name: "Export as CSS snippet",
+        desc: "Keeps your look without this plugin. The fonts must be installed wherever you use it.",
+        control: (s) => s.addButton((b) => b.setButtonText("Export").onClick(() => void plugin.exportSnippet())),
+      },
+      {
+        name: `Reset every element in ${store.profileName}`,
+        desc: "Returns to the theme. Saved palettes stay, and undo in the editor brings your changes back.",
+        control: (s) =>
+          s.addButton((b) => {
+            b.setButtonText("Reset").onClick(() => {
+              store.resetAll();
+              new Notice("Every element matches the theme again.");
+            });
+            b.buttonEl.addClass("mod-warning");
+          }),
+      },
+    ];
   }
 }
-
