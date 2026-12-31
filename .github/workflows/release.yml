@@ -1,9 +1,9 @@
 name: Release Obsidian plugin
 
+# Run from the Actions tab. Builds main and drafts a release for the version in
+# manifest.json. Publishing the draft creates the matching tag.
 on:
-  push:
-    tags:
-      - "*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,14 +28,14 @@ jobs:
           npm test
           npm run build
 
-      - name: Verify manifest version matches tag
+      - name: Read and check the version
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          manifest_version=$(node -p "require('./manifest.json').version")
-          if [ "$tag" != "$manifest_version" ]; then
-            echo "Tag ($tag) does not match manifest.json version ($manifest_version)" >&2
+          version=$(node -p "require('./manifest.json').version")
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null; then
+            echo "Version $version is already released. Update manifest.json first." >&2
             exit 1
           fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Attest build provenance
         uses: actions/attest@v4
@@ -48,8 +49,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          gh release create "$tag" \
-            --title="$tag" \
+          gh release create "$VERSION" \
+            --title="$VERSION" \
+            --target="$GITHUB_SHA" \
+            --notes-file=RELEASE_NOTES.md \
             --draft \
             main.js manifest.json styles.css
